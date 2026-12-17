@@ -1,0 +1,48 @@
+name: Android test build
+on:
+  push:
+    branches: ['claude/android-**']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '10.x'
+      - run: bash .github/ci-install-gulp.sh
+      - run: npm ci
+      - run: cp .github/ci-config.json config.json
+      - run: npm run build
+      - run: node android-build/make-www.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Smoke test in Chrome
+        run: |
+          mkdir ../smoke && cp android-build/smoke-test.js ../smoke/
+          (cd ../smoke && npm i playwright-core@1 && node smoke-test.js "$GITHUB_WORKSPACE/www")
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build APK
+        run: |
+          mkdir ../cap && cp -r www ../cap/www && cd ../cap
+          npm init -y > /dev/null
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init "Pony Town Client" dev.scugkat.ponytownclient.test --web-dir www
+          npx cap add android
+          mkdir -p ~/.android && cp "$GITHUB_WORKSPACE/android-build/debug.keystore" ~/.android/
+          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.1.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          (cd android && ./gradlew assembleDebug)
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PonyTownClient-0.1.apk"
+      - name: Publish test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v0.1-test.$GITHUB_RUN_NUMBER" PonyTownClient-0.1.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Pony Town Client 0.1 (test $GITHUB_RUN_NUMBER)" \
+            --notes "Test build: offline pony creator with on-device saves. Art and music from Pony Town, CC BY-NC 4.0."

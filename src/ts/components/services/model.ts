@@ -24,6 +24,7 @@ import { StorageService } from './storageService';
 import { decompressPonyString, compressPonyString, decodePonyInfo } from '../../common/compressPony';
 import { SECOND, PLAYER_DESC_MAX_LENGTH, NEW_ACCOUNT_PONY_NAME } from '../../common/constants';
 import { canUseTag } from '../../common/tags';
+import { isLocalApp, localPost, localStatus } from './localApi';
 
 export interface Friend extends FriendData {
 	entityId: number;
@@ -434,6 +435,10 @@ export class Model {
 	}
 	// game
 	status(short: boolean): Promise<GameStatus> {
+		if (isLocalApp) {
+			return localStatus();
+		}
+
 		let age = 6;
 
 		if (this.account) {
@@ -481,6 +486,10 @@ export class Model {
 			const accountId = this.account.id + this.suffix;
 			const accountName = this.account.name + this.suffix;
 			data = { accountId, accountName, ...data };
+		}
+
+		if (isLocalApp) {
+			return localPost<T>(url, data);
 		}
 
 		const params = new HttpParams()
