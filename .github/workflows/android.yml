@@ -15,7 +15,7 @@ jobs:
       - run: bash .github/ci-install-gulp.sh
       - run: npm ci
       - run: cp .github/ci-config.json config.json
-      - run: npm run build
+      - run: npm run build-sprites
       - run: node android-build/make-www.js
       - uses: actions/setup-node@v4
         with:

@@ -112,7 +112,7 @@ export class App implements OnInit, OnDestroy {
 			this.errorReporter.disable();
 		}
 
-		if (!DEVELOPMENT) {
+		if (!DEVELOPMENT && !document.body.hasAttribute('data-offline')) {
 			registerServiceWorker(`${host}sw.js`, () => {
 				this.model.updating = true;
 				setTimeout(() => {
