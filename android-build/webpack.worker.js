@@ -18,7 +18,7 @@ module.exports = {
 			'ag-sockets$': 'ag-sockets/dist/browser',
 		},
 	},
-	node: { fs: false, child_process: 'empty', net: 'empty', tls: 'empty', module: 'empty' },
+	node: { process: false, fs: false, child_process: 'empty', net: 'empty', tls: 'empty', module: 'empty' },
 	module: {
 		rules: [{ test: /\.ts$/, loader: 'ts-loader', options: { onlyCompileBundledFiles: true } }],
 	},
