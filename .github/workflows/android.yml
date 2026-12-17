@@ -19,6 +19,10 @@ jobs:
       - run: cp .github/ci-config.json config.json
       - run: npm run build-sprites
       - run: node android-build/make-www.js
+      - name: Build on-device game server
+        run: |
+          node node_modules/webpack-cli/bin/cli.js --config android-build/webpack.worker.js
+          cp src/ts/generated/pony.bin src/maps/*.json www/local-server/
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -39,13 +43,13 @@ jobs:
           npx cap add android
           cp "$GITHUB_WORKSPACE/android-build/MainActivity.java" android/app/src/main/java/dev/scugkat/ponytownclient/test/MainActivity.java
           mkdir -p ~/.android && cp "$GITHUB_WORKSPACE/android-build/debug.keystore" ~/.android/
-          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.1.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.2.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
           (cd android && ./gradlew assembleDebug)
-          cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PonyTownClient-0.1.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PonyTownClient-0.2.apk"
       - name: Publish test build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.1-test.$GITHUB_RUN_NUMBER" PonyTownClient-0.1.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Pony Town Client 0.1 (test $GITHUB_RUN_NUMBER)" \
-            --notes "Test build: offline pony creator with on-device saves. Art and music from Pony Town, CC BY-NC 4.0."
+          gh release create "v0.2-test.$GITHUB_RUN_NUMBER" PonyTownClient-0.2.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Pony Town Client 0.2 (test $GITHUB_RUN_NUMBER)" \
+            --notes "Test build: spawn into the world offline. Art and music from Pony Town, CC BY-NC 4.0."

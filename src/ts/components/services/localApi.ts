@@ -22,11 +22,12 @@ function getAccount(): AccountData {
 		id: 'local',
 		name: 'Local',
 		birthdate: '2000-01-01',
-		settings: {},
+		settings: { defaultServer: 'local' },
 		characterCount: 0,
 		flags: 0,
 	} as AccountData);
 	const ponies = read<PonyObject[]>(PONIES_KEY, []);
+	account.settings = { ...account.settings, defaultServer: 'local' };
 	return { ...account, ponies, characterCount: ponies.length };
 }
 
@@ -60,7 +61,7 @@ function handle(url: string, data: any): any {
 		case '/api/get-hides':
 			return [];
 		case '/api/game/join':
-			throw new Error('Playing is not available in this build yet');
+			return { token: 'local' };
 		default:
 			return {};
 	}
@@ -71,5 +72,9 @@ export function localPost<T>(url: string, data: any): Promise<T> {
 }
 
 export function localStatus(): Promise<GameStatus> {
-	return Promise.resolve({ version: version!, servers: [] });
+	const server = {
+		id: 'local', name: 'Offline world', path: '', desc: 'On this device', flag: '', host: '',
+		online: 0, offline: false, dead: false, filter: false,
+	};
+	return Promise.resolve({ version: version!, servers: [server] } as any);
 }

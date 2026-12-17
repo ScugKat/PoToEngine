@@ -13,6 +13,8 @@ import { ErrorReporter } from './errorReporter';
 import { meetsRequirement } from '../../common/accountUtils';
 import { isLanguage, isFocused, sortServersForRussian } from '../../client/clientUtils';
 import { StorageService } from './storageService';
+import { isLocalApp } from './localApi';
+import { createLocalSocket } from './localSocket';
 
 export interface ClientSocketService extends SocketService<ClientActions, IServerActions> { }
 
@@ -117,9 +119,7 @@ export class GameService {
 				}
 
 				return this.zone.runOutsideAngular(() => {
-					const options = { ...socketOptions(), path: server.path, host: server.host };
-					const errorHandler = this.errorReporter.createClientErrorHandler(options);
-					const socket = createSocket(this, this.game, this.model, this.zone, options, token, errorHandler);
+					const socket = isLocalApp ? this.createLocalSocket(ponyId) : this.createRemoteSocket(server, token);
 
 					if (this.gameLoop) {
 						this.gameLoop.cancel();
@@ -160,6 +160,22 @@ export class GameService {
 				this.zone.run(() => this.left('join.catch'));
 				throw e;
 			});
+	}
+	private createRemoteSocket(server: ServerInfo, token: string) {
+		const options = { ...socketOptions(), path: server.path, host: server.host };
+		const errorHandler = this.errorReporter.createClientErrorHandler(options);
+		return createSocket(this, this.game, this.model, this.zone, options, token, errorHandler);
+	}
+	private createLocalSocket(ponyId: string): ClientSocketService {
+		const { id, name, desc, info } = findById(this.model.ponies, ponyId) || this.model.pony;
+		const account = { id: this.account!.id, name: this.account!.name, settings: this.account!.settings };
+		const client = new ClientActions(this, this.game, this.model, this.zone);
+		return createLocalSocket(client, account, { id, name, desc, info }, message => {
+			this.zone.run(() => {
+				this.error = message;
+				this.leave('localServerError');
+			});
+		});
 	}
 	leave(reason: string) {
 		this.errorReporter.captureEvent({ name: 'Leave', reason });

@@ -32,5 +32,5 @@ let html = pug.compileFile(path.join(root, 'views', 'index.pug'))({
 	oauthProviders: [],
 });
 html = html.replace('<body ', '<body data-offline="true" ');
-html = html.replace('</head>', '<style>play-box, play-notice, discord-button, visit-pt-button { display: none !important; }</style></head>');
+html = html.replace('</head>', '<style>play-notice, discord-button, visit-pt-button { display: none !important; }</style></head>');
 fs.writeFileSync(path.join(out, 'index.html'), html);

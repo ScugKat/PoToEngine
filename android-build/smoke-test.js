@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
 	res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
 	res.end(body);
 }).listen(8123, async () => {
-	const browser = await chromium.launch({ channel: 'chrome' });
+	const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 	const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
 	page.on('console', m => m.type() === 'error' && console.log('console:', m.text()));
 	page.on('pageerror', e => console.log('pageerror:', e.message));
@@ -38,6 +38,31 @@ const server = http.createServer((req, res) => {
 		const shown = await page.evaluate(() => document.body.innerHTML.includes('Smoketest') || [...document.querySelectorAll('input')].some(i => i.value.includes('Smoketest')));
 		if (!shown) throw new Error('pony not shown after reload');
 		console.log('OK pony survives a restart');
+		await page.locator('play-box button', { hasText: 'Play' }).first().click({ timeout: 20000 });
+		await page.waitForSelector('#app-game:not([hidden])', { timeout: 60000 });
+		console.log('OK joined the world');
+		await page.waitForTimeout(8000);
+		const where = () => page.evaluate(() => new Promise((resolve, reject) => {
+			const w = window.__ptcWorker;
+			const on = e => { if (e.data.t === 'debug') { w.removeEventListener('message', on); resolve(e.data); } };
+			w.addEventListener('message', on);
+			w.postMessage({ t: 'debug' });
+			setTimeout(() => reject(new Error('server did not answer')), 5000);
+		}));
+		const before = await where();
+		console.log('spawned at', JSON.stringify(before));
+		let after = before;
+		for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+			await page.keyboard.down(key);
+			await page.waitForTimeout(2500);
+			await page.keyboard.up(key);
+			await page.waitForTimeout(700);
+			after = await where();
+			console.log('after', key, JSON.stringify(after));
+			if (Math.abs(after.x - before.x) + Math.abs(after.y - before.y) > 0.3) break;
+		}
+		if (Math.abs(after.x - before.x) + Math.abs(after.y - before.y) <= 0.3) throw new Error('pony did not move');
+		console.log('OK pony walks');
 		process.exit(0);
 	} catch (e) {
 		console.log('FAILED:', e.message);
