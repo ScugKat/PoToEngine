@@ -1,6 +1,6 @@
 // Entry point for the on-device game server. Runs the stock World and ServerActions in a Web Worker.
 self.global = self;
-self.process = { env: {}, argv: [], hrtime: () => { const t = performance.now(); return [Math.floor(t / 1000), Math.floor((t % 1000) * 1e6)]; }, nextTick: f => Promise.resolve().then(f) };
+self.process = { env: {}, argv: [], uptime: () => performance.now() / 1000, memoryUsage: () => ({}), hrtime: () => { const t = performance.now(); return [Math.floor(t / 1000), Math.floor((t % 1000) * 1e6)]; }, nextTick: f => Promise.resolve().then(f) };
 const files = {};
 self.__ptcFiles = files;
 let world, actions, client;
