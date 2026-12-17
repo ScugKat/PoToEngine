@@ -13,7 +13,7 @@ function isServerSafe(server: InternalGameServerState) {
 }
 
 function toServerState(server: InternalGameServerState): ServerInfo {
-	const { name, path, desc, flag, alert, online, settings, require, host } = server.state;
+	const { name, path, desc, flag, alert, online, require, host } = server.state;
 
 	return {
 		id: server.id,

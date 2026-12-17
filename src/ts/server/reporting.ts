@@ -2,7 +2,7 @@ import { HOUR } from '../common/constants';
 import { isMuted } from '../common/adminUtils';
 import { fromNow } from '../common/utils';
 import { isNew } from './accountUtils';
-import { ReportAccount, TimeoutAccount, ReportInviteLimit, OnSuspiciousMessage, OnMessageSettings } from './serverInterfaces';
+import { TimeoutAccount, ReportInviteLimit, OnSuspiciousMessage, OnMessageSettings } from './serverInterfaces';
 import { CounterService } from './services/counter';
 import { handlePromiseDefault } from './serverUtils';
 import { Suspicious } from '../common/adminInterfaces';

@@ -87,7 +87,7 @@ export class World {
 		private readonly friendsService: FriendsService,
 		public readonly hidingService: HidingService,
 		private readonly notifications: NotificationService,
-		private readonly getSettings: GetSettings,
+		_getSettings: GetSettings,
 		private readonly liveSettings: ServerLiveSettings,
 		private readonly socketStats: SocketStats,
 	) {
