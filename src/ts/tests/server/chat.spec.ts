@@ -1,7 +1,7 @@
 import '../lib';
 import { expect } from 'chai';
 import { stub, assert, SinonStub } from 'sinon';
-import { ChatType, Action, MessageType, LeaveReason } from '../../common/interfaces';
+import { ChatType, Action, MessageType } from '../../common/interfaces';
 import { GameServerSettings } from '../../common/adminInterfaces';
 import { World } from '../../server/world';
 import { createServerMap } from '../../server/serverMap';
@@ -26,7 +26,6 @@ describe('chat', () => {
 		let log: SinonStub;
 		let say: Say;
 		let checkSpam: SinonStub;
-		let reportSwears: SinonStub;
 		let reportForbidden: SinonStub;
 		let reportSuspicious: SinonStub;
 		let isSuspiciousMessage: SinonStub;
@@ -44,14 +43,13 @@ describe('chat', () => {
 			runCommand = stub();
 			log = stub();
 			checkSpam = stub();
-			reportSwears = stub();
 			reportForbidden = stub();
 			reportSuspicious = stub();
 			isSuspiciousMessage = stub();
 			const spamCommands = ['roll'];
 			say = createSay(
-				world, runCommand, log, checkSpam, reportSwears, reportForbidden,
-				reportSuspicious, spamCommands, () => 0, isSuspiciousMessage);
+				world, runCommand, log, checkSpam, reportForbidden,
+				reportSuspicious, spamCommands, isSuspiciousMessage);
 		});
 
 		afterEach(() => {
@@ -445,11 +443,6 @@ describe('chat', () => {
 				]);
 			});
 
-			it('does not report url as swearing', () => {
-				say(client, 'hey www.google.com', ChatType.Say, undefined, { filterSwears: true });
-
-				assert.notCalled(reportSwears);
-			});
 		});
 
 		describe('commands', () => {
@@ -487,63 +480,6 @@ describe('chat', () => {
 			});
 		});
 
-		describe('swear message', () => {
-			it('does not report normal message', () => {
-				say(client, 'test', ChatType.Say, undefined, {});
-
-				assert.notCalled(reportSwears);
-			});
-
-			it('does not report is filterSwears is false', () => {
-				say(client, 'fuck', ChatType.Say, undefined, { filterSwears: false });
-
-				assert.notCalled(reportSwears);
-			});
-
-			it('reports', () => {
-				const settings = { filterSwears: true };
-
-				say(client, 'fuck', ChatType.Say, undefined, settings);
-
-				assert.calledWith(reportSwears, client, 'fuck', settings);
-			});
-		});
-
-		describe('kicking', () => {
-			let kick: SinonStub<any>;
-
-			beforeEach(() => {
-				kick = stub(world, 'kick');
-			});
-
-			it('kicks player if messages contain swears and kickSwearing settings is true', () => {
-				say(client, 'fuck', ChatType.Say, undefined, { kickSwearing: true });
-
-				assert.calledWith(kick, client, 'swearing', LeaveReason.Swearing);
-			});
-
-			it('does not kick player if messages contain swears and kickSwearing setting is true but is party message', () => {
-				say(client, 'fuck', ChatType.Party, undefined, { kickSwearing: true });
-
-				assert.notCalled(kick);
-			});
-
-			it('does not reset player to spawn if kickSwearingToSpawn setting is false', () => {
-				const resetToSpawn = stub(world, 'resetToSpawn');
-
-				say(client, 'fuck', ChatType.Say, undefined, { kickSwearing: true, kickSwearingToSpawn: false });
-
-				assert.notCalled(resetToSpawn);
-			});
-
-			it('resets player to spawn if kickSwearingToSpawn setting is true', () => {
-				const resetToSpawn = stub(world, 'resetToSpawn');
-
-				say(client, 'fuck', ChatType.Say, undefined, { kickSwearing: true, kickSwearingToSpawn: true });
-
-				assert.calledWith(resetToSpawn, client);
-			});
-		});
 	});
 
 	describe('filterUrls()', () => {
@@ -651,16 +587,6 @@ describe('chat', () => {
 			]);
 		});
 
-		it('sends censored message if filterSwears is true', () => {
-			settings.filterSwears = true;
-
-			sayToClient(client, serverEntity(5), 'foo', '***', MessageType.Chat, settings);
-
-			expect(client.saysQueue).eql([
-				[5, '***', MessageType.Chat],
-			]);
-		});
-
 		it('sends original message to self', () => {
 			client.pony.id = 5;
 
@@ -674,17 +600,6 @@ describe('chat', () => {
 		it('sends original message to self if filterSwearWords is true', () => {
 			client.pony.id = 5;
 			client.account.settings = { filterSwearWords: true };
-
-			sayToClient(client, client.pony, 'foo', 'bar', MessageType.Chat, settings);
-
-			expect(client.saysQueue).eql([
-				[5, 'foo', MessageType.Chat],
-			]);
-		});
-
-		it('sends original message to self if filterSwears is true', () => {
-			settings.filterSwears = true;
-			client.pony.id = 5;
 
 			sayToClient(client, client.pony, 'foo', 'bar', MessageType.Chat, settings);
 
@@ -724,16 +639,6 @@ describe('chat', () => {
 			expect(client.saysQueue).eql([]);
 		});
 
-		it('ignores messages if swearing in whisper to non-friend', () => {
-			const e = serverEntity(5);
-			e.client = mockClient();
-			settings.hideSwearing = true;
-
-			expect(sayToClient(client, e, 'test', '****', MessageType.Whisper, settings)).false;
-
-			expect(client.saysQueue).eql([]);
-		});
-
 		it('ignores messages if outside client camera', () => {
 			const e = serverEntity(5, 10, 10);
 			client.camera.x = toScreenX(20);
@@ -748,28 +653,10 @@ describe('chat', () => {
 			expect(client.saysQueue).eql([]);
 		});
 
-		it('ignores messages if contain swears and hideSwearing setting is true', () => {
-			settings.hideSwearing = true;
-
+		it('does not hide or censor swearing unless the receiving user turned the filter on', () => {
 			sayToClient(client, serverEntity(5), 'fuck', '****', MessageType.Chat, settings);
 
-			expect(client.saysQueue).eql([]);
-		});
-
-		it('does not ignore messages if contain swears and hideSwearing setting is true but sending to self', () => {
-			settings.hideSwearing = true;
-
-			sayToClient(client, client.pony, 'fuck', '****', MessageType.Chat, settings);
-
-			expect(client.saysQueue).eql([[client.pony.id, 'fuck', MessageType.Chat]]);
-		});
-
-		it('does not ignore messages if contain swears and hideSwearing setting is true but is party message', () => {
-			settings.hideSwearing = true;
-
-			sayToClient(client, serverEntity(6), 'fuck', '****', MessageType.Party, settings);
-
-			expect(client.saysQueue).eql([[6, 'fuck', MessageType.Party]]);
+			expect(client.saysQueue).eql([[5, 'fuck', MessageType.Chat]]);
 		});
 
 		it('sends party messages even if outside client camera', () => {

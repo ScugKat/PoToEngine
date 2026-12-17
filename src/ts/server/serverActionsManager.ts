@@ -5,12 +5,12 @@ import { HOUR, SECOND, SEASON, HOLIDAY, UNHIDE_TIMEOUT, MINUTE } from '../common
 import { CharacterState, ServerConfig, Settings } from '../common/adminInterfaces';
 import { ClientActions } from '../client/clientActions';
 import {
-	updateAccountSafe, timeoutAccount, reportInviteLimitAccount, reportSwearingAccount, reportSpammingAccount,
+	updateAccountSafe, timeoutAccount, reportInviteLimitAccount, reportSpammingAccount,
 	reportFriendLimitAccount
 } from './api/admin-accounts';
 import { ServerActions } from './serverActions';
 import { IClient, AccountService, GetSettings, SocketStats, TokenData } from './serverInterfaces';
-import { createReportSwears, createReportForbidden, reportInviteLimit, createReportSuspicious } from './reporting';
+import { createReportForbidden, reportInviteLimit, createReportSuspicious } from './reporting';
 import { createSpamChecker } from './spamChecker';
 import { NotificationService } from './services/notification';
 import { CounterService } from './services/counter';
@@ -54,7 +54,6 @@ export function createServerActionsFactory(
 	world = new World(server, party, friends, hiding, notifications, getSettings, liveSettings, socketStats);
 	const spamCounter = new CounterService<string>(2 * HOUR);
 	const rapidCounter = new CounterService<number>(1 * MINUTE);
-	const swearsCounter = new CounterService<string>(2 * HOUR);
 	const forbiddenCounter = new CounterService<string>(4 * HOUR);
 	const suspiciousCounter = new CounterService<string>(4 * HOUR);
 	const teleportCounter = new CounterService<void>(1 * HOUR);
@@ -79,7 +78,6 @@ export function createServerActionsFactory(
 
 	hiding.start();
 	spamCounter.start();
-	swearsCounter.start();
 	forbiddenCounter.start();
 	suspiciousCounter.start();
 
@@ -94,14 +92,12 @@ export function createServerActionsFactory(
 		updateAccount,
 		updateCharacterState: (characterId, state) => updateCharacterState(characterId, server.id, state),
 	};
-	const reportSwears = createReportSwears(swearsCounter, reportSwearingAccount, timeoutAccount);
 	const reportForbidden = createReportForbidden(forbiddenCounter, timeoutAccount);
 	const reportSuspicious = createReportSuspicious(suspiciousCounter);
 	const checkSpam = createSpamChecker(spamCounter, rapidCounter, reportSpammingAccount, timeoutAccount);
 	const isSuspiciousMessage = createIsSuspiciousMessage(settings);
 	const say = createSay(
-		world, runCommand, logChatMessage, checkSpam, reportSwears, reportForbidden, reportSuspicious, spamCommands,
-		Math.random, isSuspiciousMessage);
+		world, runCommand, logChatMessage, checkSpam, reportForbidden, reportSuspicious, spamCommands, isSuspiciousMessage);
 	const move = createMove(teleportCounter);
 	const ignorePlayer = createIgnorePlayer(updateAccount);
 

@@ -26,7 +26,7 @@ function toServerState(server: InternalGameServerState): ServerInfo {
 		dead: false,
 		online,
 		offline: isServerOffline(server),
-		filter: !!settings.filterSwears,
+		filter: false,
 		require,
 	};
 }

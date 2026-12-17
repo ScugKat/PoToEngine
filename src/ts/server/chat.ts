@@ -1,7 +1,7 @@
 import { repeat } from 'lodash';
 import { isForbiddenMessage, createIsSuspiciousMessage } from '../common/security';
 import {
-	ChatType, MessageType, Action, LeaveReason, isPublicChat, isPartyChat, isPublicMessage, isPartyMessage,
+	ChatType, MessageType, Action, isPublicChat, isPartyChat, isPublicMessage, isPartyMessage,
 	toMessageType, isWhisper, isWhisperTo
 } from '../common/interfaces';
 import { trimRepeatedLetters, urlRegexTexts, ipRegexText, urlExceptionRegex } from '../common/filterUtils';
@@ -87,9 +87,9 @@ export type Say = ReturnType<typeof createSay>;
 
 export const createSay =
 	(
-		world: World, runCommand: RunCommand, log: LogChat, checkSpam: OnMessageSettings, reportSwears: OnMessageSettings,
+		_world: World, runCommand: RunCommand, log: LogChat, checkSpam: OnMessageSettings,
 		reportForbidden: OnMessageSettings, reportSuspicious: OnSuspiciousMessage, spamCommands: string[],
-		random: () => number, isSuspiciousMessage: IsSuspiciousMessage,
+		isSuspiciousMessage: IsSuspiciousMessage,
 	) =>
 		(client: IClient, text: string, chatType: ChatType, target: IClient | undefined, settings: GameServerSettings) => {
 			text = cleanMessage(text);
@@ -149,15 +149,9 @@ export const createSay =
 					const trimmedMessage = trimRepeatedLetters(messageNoLinks);
 					const trimmedCensored = trimRepeatedLetters(messageCensored);
 					const messageType = getMessageType(client, type);
-					const swearing = messageNoLinks !== messageCensored;
-
 					if (!friendWhisper) {
 						if (!client.map.instance) {
 							checkSpam(client, message, settings);
-						}
-
-						if (settings.filterSwears && swearing) {
-							reportSwears(client, message, settings);
 						}
 
 						if (forbidden) {
@@ -165,13 +159,7 @@ export const createSay =
 						}
 					}
 
-					if (!friendWhisper && swearing && settings.kickSwearing && random() < 0.75) {
-						if (settings.kickSwearingToSpawn) {
-							world.resetToSpawn(client);
-						}
-
-						world.kick(client, 'swearing', LeaveReason.Swearing);
-					} else if (!friendWhisper && forbidden) {
+					if (!friendWhisper && forbidden) {
 						sayTo(client, client.pony, trimmedMessage, messageType);
 					} else if (whisper) {
 						sayWhisper(client, trimmedMessage, trimmedCensored, messageType, target, settings);
@@ -192,16 +180,10 @@ export function saySystem(client: IClient, message: string) {
 
 function sayToClient(
 	client: IClient, entity: ServerEntity, message: string, censoredMessage: string, type: MessageType,
-	settings: GameServerSettings
+	_settings: GameServerSettings
 ): boolean {
 	if (client.pony !== entity && !isWhisperTo(type)) {
-		const swear = !!settings.hideSwearing && message !== censoredMessage;
-
 		if (isPublicMessage(type)) {
-			if (swear) {
-				return false;
-			}
-
 			if (!isWorldPointWithPaddingVisible(client.camera, entity, tileWidth * 2)) {
 				return false;
 			}
@@ -216,12 +198,9 @@ function sayToClient(
 				return false;
 			}
 
-			if (swear && !isFriend(client, entity.client)) {
-				return false;
-			}
 		}
 
-		if (client.accountSettings.filterSwearWords || settings.filterSwears) {
+		if (client.accountSettings.filterSwearWords) {
 			message = censoredMessage;
 		}
 	}

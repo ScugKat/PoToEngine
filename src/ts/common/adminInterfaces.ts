@@ -91,19 +91,14 @@ export interface Settings extends GeneralSettings {
 }
 
 export const SERVER_SETTINGS: { id: keyof GameServerSettings; label: string; }[] = [
-	{ id: 'filterSwears', label: 'Swear filter' },
-	{ id: 'autoBanSwearing', label: 'Auto-Timeout for swearing' },
+	{ id: 'autoBanSwearing', label: 'Auto-Timeout for forbidden messages' },
 	{ id: 'autoBanSpamming', label: 'Auto-Timeout for spam' },
 	{ id: 'doubleTimeouts', label: 'Double timeouts duration' },
 	{ id: 'reportSpam', label: 'Report spam' },
-	{ id: 'reportSwears', label: 'Report swearing' },
 	{ id: 'reportTeleporting', label: 'Report teleporting' },
 	{ id: 'logLagging', label: 'Log lagging' },
 	{ id: 'logTeleporting', label: 'Log teleporting' },
 	{ id: 'logFixingPosition', label: 'Log fixing position' },
-	{ id: 'hideSwearing', label: 'Hide swearing' },
-	{ id: 'kickSwearing', label: 'Kick for swearing' },
-	{ id: 'kickSwearingToSpawn', label: 'Reset swearing to spawn' },
 	{ id: 'blockJoining', label: 'Block joining' },
 	{ id: 'kickTeleporting', label: 'Kick teleporting players' },
 	{ id: 'fixTeleporting', label: 'Fix teleporting players' },

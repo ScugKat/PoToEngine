@@ -41,26 +41,10 @@ export const createCachedTest = (wholeWords = false) => {
 
 export const createIsSuspiciousMessage = (general: GeneralSettings) => {
 	const test = createCachedTest();
-	const testSafe = createCachedTest();
-	const testWhole = createCachedTest(true);
-	const testSafeInstant = createCachedTest();
-	const testWholeInstant = createCachedTest(true);
 
-	return (text: string, { filterSwears }: GameServerSettings): Suspicious => {
+	return (text: string, _settings: GameServerSettings): Suspicious => {
 		if (test(general.suspiciousMessages, text))
 			return Suspicious.Very;
-
-		if (filterSwears) {
-			if (testSafeInstant(general.suspiciousSafeInstantMessages, text) ||
-				testWholeInstant(general.suspiciousSafeInstantWholeMessages, text)) {
-				return Suspicious.Very;
-			}
-
-			if (testSafe(general.suspiciousSafeMessages, text) ||
-				testWhole(general.suspiciousSafeWholeMessages, text)) {
-				return Suspicious.Yes;
-			}
-		}
 
 		return Suspicious.No;
 	};

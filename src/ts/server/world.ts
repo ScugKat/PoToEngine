@@ -151,7 +151,7 @@ export class World {
 			time: this.time,
 			season: this.season,
 			holiday: this.holiday,
-			flags: this.getSettings().filterSwears ? WorldStateFlags.Safe : WorldStateFlags.None,
+			flags: WorldStateFlags.None,
 			featureFlags: this.featureFlags,
 		};
 	}

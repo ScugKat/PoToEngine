@@ -10,7 +10,7 @@ import { Suspicious } from '../common/adminInterfaces';
 type Counter = CounterService<string>;
 
 export const SPAM_TIMEOUT = 1 * HOUR;
-export const SWEAR_TIMEOUT = 10 * HOUR;
+
 export const FORBIDDEN_TIMEOUT = 1 * HOUR;
 
 export const createReportSuspicious =
@@ -27,34 +27,6 @@ export const createReportSuspicious =
 				if (!(isMuted(account) || shadowed)) {
 					reporter.warn('Suspicious messages', msg);
 				}
-			}
-		};
-
-export const createReportSwears =
-	(
-		counter: Counter, reportSwearing: ReportAccount, timeoutAccount: TimeoutAccount, handlePromise = handlePromiseDefault,
-	): OnMessageSettings =>
-		(client, message, settings) => {
-			const { accountId, account, reporter, shadowed } = client;
-			const limit = 5; // isNew ? 3 : 6;
-			const { count, items } = counter.add(accountId, message);
-
-			if (count > limit) {
-				const msg = items.join('\n');
-				const timeout = settings.autoBanSwearing && !(isMuted(account) || shadowed);
-				const duration = SWEAR_TIMEOUT * (settings.doubleTimeouts ? 2 : 1);
-				counter.remove(accountId);
-
-				handlePromise(Promise.resolve()
-					.then(() => reportSwearing(accountId))
-					.then(() => timeout ? timeoutAccount(accountId, fromNow(duration), 'Timed out for swearing') : undefined)
-					.then(() => {
-						if (timeout) {
-							reporter.system('Timed out for swearing', msg, !!settings.reportSwears);
-						} else if (!(isMuted(account) || shadowed)) {
-							reporter.warn('Swearing', msg);
-						}
-					}), reporter.error);
 			}
 		};
 
