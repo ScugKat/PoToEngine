@@ -13,6 +13,7 @@ console.log('modules found:', modules.size, 'keys:', Object.keys(stats).join(','
 const target = process.argv[3];
 const start = [...modules.keys()].find(n => n.includes(target));
 console.log('target:', start);
+if (!start) process.exit(0);
 const seen = new Set([start]);
 let queue = [[start]];
 while (queue.length) {

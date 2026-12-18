@@ -28,6 +28,7 @@ module.exports = {
 		replace(/[\\/.]reporter$/, 'reporter'),
 		replace(/[\\/.](paths|config|liveSettings|canvasUtilsNode|originUtils)$/, 'misc'),
 		replace(/api[\\/](account|internal|admin-accounts)$/, 'misc'),
+		replace(/[\\/]oauth$/, 'misc'),
 		new webpack.DefinePlugin({ DEVELOPMENT: false, TOOLS: false, SERVER: true, BETA: false, TIMING: false, TESTS: false }),
 		new webpack.IgnorePlugin(/^\.\/locale$/, /moment$/),
 	],

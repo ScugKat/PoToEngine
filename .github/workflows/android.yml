@@ -27,7 +27,7 @@ jobs:
         continue-on-error: true
         run: |
           node node_modules/webpack-cli/bin/cli.js --config android-build/webpack.worker.js --json --display-reasons --output-path /tmp/why > /tmp/why.json || true
-          node android-build/why.js /tmp/why.json asn1.js
+          for t in asn1.js passport/ express/ mongoose/ mongodb/ stream-http https-browserify ws/ request/; do node android-build/why.js /tmp/why.json $t | grep -v 'modules found'; done
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
