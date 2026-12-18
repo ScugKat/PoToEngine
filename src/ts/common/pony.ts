@@ -1,3 +1,4 @@
+import { getTalkOpenness } from './talk';
 import { PONY_WIDTH, PONY_HEIGHT, BLINK_FRAMES, canFly } from '../client/ponyUtils';
 import { stand, sneeze, defaultHeadAnimation, defaultBodyFrame, defaultHeadFrame } from '../client/ponyAnimations';
 import {
@@ -551,6 +552,14 @@ export function updatePonyEntity(pony: Pony, delta: number, gameTime: number, sa
 			options.toy !== pony.toy ||
 			!isStateEqual(pony.lastState, state)
 		) {
+			pony.discardBatch = true;
+		}
+
+		// redraw when the talking mouth changes shape
+		const talking = getTalkOpenness(pony.ponyState, Date.now());
+
+		if (talking !== pony.ponyState.talkDrawn) {
+			pony.ponyState.talkDrawn = talking;
 			pony.discardBatch = true;
 		}
 	}

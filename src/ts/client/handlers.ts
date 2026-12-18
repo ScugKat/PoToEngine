@@ -1,4 +1,4 @@
-import { startTalking } from './talk';
+import { startTalking } from '../common/talk';
 import { compact, escapeRegExp, repeat } from 'lodash';
 import { createBinaryReader, readUint8, readUint32, readUint16 } from 'ag-sockets/dist/browser';
 import { decodeString } from 'ag-sockets/dist/utf8';

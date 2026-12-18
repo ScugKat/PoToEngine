@@ -1,4 +1,4 @@
-import { PonyState } from '../common/interfaces';
+import { PonyState } from './interfaces';
 
 const MAX_TALK_MS = 5000;
 

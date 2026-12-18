@@ -110,6 +110,13 @@
 						help="Censors swear words and slurs in chat and names, only on your screen")
 						| Filter bad words
 				.form-group
+					label.mb-1 Voice
+					custom-checkbox(
+						[(checked)]="micMouth"
+						help="Your pony's mouth moves when you talk. Uses the microphone on this device only; nothing is recorded or sent.")
+						| Move my pony's mouth when I talk
+					small.form-text.text-danger(*ngIf="micMouthError") {{micMouthError}}
+				.form-group
 					label.mb-1 Custom chat filter
 					small.form-text.text-muted.mt-0.mb-2
 						| Space separated list of words to filter.

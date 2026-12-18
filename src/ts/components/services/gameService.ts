@@ -14,6 +14,7 @@ import { meetsRequirement } from '../../common/accountUtils';
 import { isLanguage, isFocused, sortServersForRussian } from '../../client/clientUtils';
 import { StorageService } from './storageService';
 import { isLocalApp } from './localApi';
+import { isMicMouthWanted, startMicMouth } from '../../client/micTalk';
 import { createLocalSocket } from './localSocket';
 
 export interface ClientSocketService extends SocketService<ClientActions, IServerActions> { }
@@ -126,6 +127,11 @@ export class GameService {
 					}
 
 					this.game.startup(socket, this.model.isMod);
+
+					if (isLocalApp && isMicMouthWanted()) {
+						startMicMouth(this.game);
+					}
+
 					this.gameLoop = startGameLoop(this.game, e => this.handleGameError(e));
 
 					return this.gameLoop.started

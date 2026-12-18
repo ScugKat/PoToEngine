@@ -1,3 +1,4 @@
+import { isMicMouthWanted, setMicMouth } from '../../../client/micTalk';
 import { Component, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { AccountSettings, BrowserSettings, GraphicsQuality } from '../../../common/interfaces';
@@ -35,6 +36,19 @@ export class SettingsModal implements OnInit, OnDestroy {
 	browserBackup: BrowserSettings = {};
 	private done = false;
 	private subscription?: Subscription;
+	micMouthError = '';
+	get micMouth() {
+		return isMicMouthWanted();
+	}
+	set micMouth(value: boolean) {
+		this.micMouthError = '';
+		setMicMouth(this.game, value).then(error => {
+			if (error) {
+				this.micMouthError = error;
+				setMicMouth(this.game, false);
+			}
+		});
+	}
 	constructor(
 		private settingsService: SettingsService,
 		private storage: StorageService,

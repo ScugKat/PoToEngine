@@ -19,7 +19,7 @@ import {
 import { HEAD_ACCESSORY_OFFSETS, EAR_ACCESSORY_OFFSETS, EXTRA_ACCESSORY_OFFSETS } from '../common/offsets';
 import { createMat2D, identityMat2D, translateMat2D, copyMat2D, rotateMat2D, scaleMat2D } from '../common/mat2d';
 import { darkenForOutline } from '../common/ponyInfo';
-import { getTalkOpenness } from './talk';
+import { getTalkOpenness } from '../common/talk';
 import { getTalkingMuzzle } from '../common/interfaces';
 
 type Batch = PaletteSpriteBatch;

@@ -1431,6 +1431,7 @@ export interface PonyState {
 	talkStep?: number;
 	talkLevel?: number; // 0..1
 	talkLevelUntil?: number;
+	talkDrawn?: number; // openness the cached drawing was made with
 }
 
 export const enum NoDraw {
