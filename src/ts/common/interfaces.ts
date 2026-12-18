@@ -1566,7 +1566,7 @@ export const enum Muzzle {
 }
 
 // the mouth shapes a talking pony cycles through, closed to wide open, for each kind of face
-export function getTalkingMuzzle(base: Muzzle, openness: number): Muzzle {
+export function getTalkingMuzzle(base: Muzzle | undefined, openness: number): Muzzle {
 	const o = Math.max(0, Math.min(3, Math.round(openness)));
 
 	switch (base) {
