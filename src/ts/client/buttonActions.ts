@@ -123,6 +123,8 @@ const actionActions = [
 	actionButtonAction('switch-entity-rev', 'Switch item to place (reverse)'),
 	actionButtonAction('switch-tile', 'Switch tile to place'),
 	actionButtonAction('kiss', 'Kiss', Action.Kiss),
+	actionButtonAction('chew', 'Chew item in mouth', Action.Chew),
+	actionButtonAction('eat', 'Eat item in mouth', Action.Eat),
 ];
 
 const commandActions = [
@@ -497,6 +499,16 @@ export function drawAction(canvas: HTMLCanvasElement, action: ButtonAction | und
 								const options = { ...defaultDrawPonyOptions(), toy: 17 };
 								drawPony(batch, actionPony, state, 18, 52, options);
 								batch.drawSprite(sprites.arrow_down, BLACK, defaultPalette, 1, 3);
+								break;
+							}
+							case 'chew':
+							case 'eat': {
+								const state = { ...createState(), holding: fakePaletteManager(() => apple2(0, 0)) };
+								drawPony(batch, actionPony, state, 20, 40, defaultDrawPonyOptions());
+
+								if (action.action === 'eat') {
+									batch.drawSprite(sprites.arrow_down, BLACK, defaultPalette, 1, 3);
+								}
 								break;
 							}
 							case 'yawn': {

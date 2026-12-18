@@ -49,22 +49,22 @@ jobs:
           mkdir ../cap && cp -r www ../cap/www && cd ../cap
           npm init -y > /dev/null
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-          npx cap init "Pony Town Client" dev.scugkat.ponytownclient.test --web-dir www
+          npx cap init "Pixel Pony Test" dev.scugkat.ponytownclient.test --web-dir www
           npx cap add android
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /></manifest>#' android/app/src/main/AndroidManifest.xml
           cp "$GITHUB_WORKSPACE/android-build/MainActivity.java" android/app/src/main/java/dev/scugkat/ponytownclient/test/MainActivity.java
           mkdir -p ~/.android && cp "$GITHUB_WORKSPACE/android-build/debug.keystore" ~/.android/
           sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.6.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
           (cd android && ./gradlew assembleDebug)
-          cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PonyTownClient-0.6.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PixelPonyTest-0.6.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: PonyTownClient-0.6.apk
+          path: PixelPonyTest-0.6.apk
       - name: Publish test build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.6-test.$GITHUB_RUN_NUMBER" PonyTownClient-0.6.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Pony Town Client 0.6 (test $GITHUB_RUN_NUMBER)" \
+          gh release create "v0.6-test.$GITHUB_RUN_NUMBER" PixelPonyTest-0.6.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Pixel Pony Test 0.6 (test $GITHUB_RUN_NUMBER)" \
             --notes "$([ -f map-ok ] && echo 'Talking mouth for chat, mic mouth setting, My World map editor (automatic tests passed).' || echo 'Automatic map save/restart test did NOT pass yet.') Art and music from Pony Town, CC BY-NC 4.0."

@@ -110,6 +110,17 @@
 						help="Censors swear words and slurs in chat and names, only on your screen")
 						| Filter bad words
 				.form-group
+					label.mb-1 When someone boops my pony
+					select.form-control([(ngModel)]="account.boopReaction")
+						option(value="off") Do nothing
+						option(value="blush") Blush
+						option(value="laugh") Laugh
+						option(value="yawn") Yawn
+						option(value="sneeze") Sneeze
+						option(value="love") Hearts
+						option(value="excite") Get excited
+						option(value="cry") Cry
+				.form-group
 					label.mb-1 Voice
 					custom-checkbox(
 						[(checked)]="micMouth"

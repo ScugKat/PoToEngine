@@ -175,6 +175,8 @@ onmessage = e => {
 			Promise.resolve(actions[msg.name](...msg.args)).catch(fail);
 		} else if (msg.t === 'debug') {
 			postMessage({ t: 'debug', x: client.pony.x, y: client.pony.y, map: client.map.id, entities: entityNames() });
+		} else if (msg.t === 'settings') {
+			Object.assign(client.accountSettings, msg.settings);
 		} else if (msg.t === 'goto') {
 			gotoMap(msg.id);
 		} else if (msg.t === 'flush') {

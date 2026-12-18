@@ -338,6 +338,48 @@ export function playerCry(pony: ServerEntity, args = '') {
 }
 
 const fruitTypes = entities.fruits.map(f => f.type);
+const edibleTypes = [...fruitTypes, ...entities.candies1Types];
+
+const boopReactions: { [name: string]: Action } = {
+	blush: Action.Blush, laugh: Action.Laugh, yawn: Action.Yawn, sneeze: Action.Sneeze,
+	love: Action.Love, excite: Action.Excite, cry: Action.Cry,
+};
+
+// the pony that got booped reacts, if its owner turned that on
+function reactToBoop(target: IClient) {
+	const setting = target.accountSettings.boopReaction;
+	const reaction = setting === undefined ? 'blush' : setting;
+	const action = boopReactions[reaction];
+
+	if (action !== undefined) {
+		setTimeout(() => {
+			try {
+				execAction(target, action, {} as any);
+			} catch (e) {
+				console.error('boop reaction failed', e);
+			}
+		}, 350);
+	}
+}
+
+export function chew(client: IClient) {
+	if (client.pony.options!.hold) {
+		sendAction(client.pony, Action.Chew);
+	}
+}
+
+export function eat(client: IClient) {
+	const held = client.pony.options!.hold || 0;
+
+	if (edibleTypes.indexOf(held) !== -1) {
+		sendAction(client.pony, Action.Eat);
+		setTimeout(() => {
+			if (client.pony.options!.hold === held) {
+				unholdItem(client.pony);
+			}
+		}, 3000);
+	}
+}
 
 export function interactWith(client: IClient, target: ServerEntity | undefined) {
 	if (target) {
@@ -439,6 +481,12 @@ function boopEntity(client: IClient, rect: Rect, isOnlyBooping: boolean) {
 			if (entity.boop) {
 				entity.boop(client);
 			} else if (!isOnlyBooping && entity.type === PONY_TYPE) {
+				const target = (entity as any).client as IClient | undefined;
+
+				if (target && target !== client) {
+					reactToBoop(target);
+				}
+
 				const clientHold = client.pony.options!.hold || 0;
 
 				if (isHoldingGrapes(entity) && clientHold !== grapeGreen.type && clientHold !== grapePurple.type) {
@@ -780,6 +828,12 @@ export function execAction(client: IClient, action: Action, settings: GameServer
 			break;
 		case Action.Drop:
 			unholdItem(client.pony);
+			break;
+		case Action.Chew:
+			chew(client);
+			break;
+		case Action.Eat:
+			eat(client);
 			break;
 		case Action.Sleep:
 			playerSleep(client.pony);

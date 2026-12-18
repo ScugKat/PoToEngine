@@ -655,6 +655,11 @@ export const nom = createHeadAnimation('nom', 12, true, [
 	[0, 0, 1, 1, 25],
 ]);
 
+// chewing what is in the mouth, about 3 seconds
+export const chew = createHeadAnimation('chew', 12, false, [
+	...repeat(6, [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 1, 0, 0, 0], [0, 1, 0, 0, 0]),
+]);
+
 export const laugh = createHeadAnimation('laugh', 8, false, [
 	...repeat(4, [0, 0, 14, 14, 5], [0, 1, 14, 14, 5]),
 ]);

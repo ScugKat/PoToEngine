@@ -671,6 +671,7 @@ export interface AccountSettings {
 	chatlogRange?: number;
 	actions?: string;
 	hidden?: boolean;
+	boopReaction?: string; // how your pony reacts when someone boops it: 'off', 'blush', 'laugh', ...
 }
 
 export const enum GraphicsQuality {
@@ -1107,6 +1108,8 @@ export const enum Action {
 	SwitchToPlaceTool,
 	SwitchToTileTool,
 	Excite,
+	Chew,
+	Eat,
 }
 
 export const enum InfoFlags {

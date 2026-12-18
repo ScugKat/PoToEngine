@@ -79,6 +79,12 @@ function handle(url: string, data: any): any {
 				{ ...account, settings: { ...account.settings, ...data.settings } };
 			delete updated.ponies;
 			write(ACCOUNT_KEY, updated);
+
+			if (url === '/api/account-settings') {
+				const worker = (window as any).__ptcWorker;
+				worker && worker.postMessage({ t: 'settings', settings: updated.settings });
+			}
+
 			return updated;
 		}
 		case '/api/pony/save': {

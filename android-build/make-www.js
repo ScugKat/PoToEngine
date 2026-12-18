@@ -23,7 +23,7 @@ const find = (dir, re) => {
 };
 const read = f => fs.readFileSync(path.join(assets, f));
 let html = pug.compileFile(path.join(root, 'views', 'index.pug'))({
-	host: 'https://localhost/', base: '/', title: 'Pony Town Client', description: '',
+	host: 'https://localhost/', base: '/', title: 'Pixel Pony Test', description: '',
 	version: '0.1', production: true, local: 'true', noindex: true,
 	logo: '', loadingImage: 'data:image/png;base64,' + read(find('images', /^logo-gray.*\.png$/)).toString('base64'),
 	inlineStyle: fs.readFileSync(path.join(assets, fs.readdirSync(path.join(assets, 'styles')).some(f => /^style-inline/.test(f)) ? find('styles', /^style-inline.*\.css$/) : fs.readdirSync(assets).find(f => /^style-inline.*\.css$/.test(f))), 'utf8'),
