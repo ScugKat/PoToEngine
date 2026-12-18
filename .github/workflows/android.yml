@@ -23,6 +23,11 @@ jobs:
         run: |
           node node_modules/webpack-cli/bin/cli.js --config android-build/webpack.worker.js
           cp src/ts/generated/pony.bin src/maps/*.json www/local-server/
+      - name: Explain what pulled in crypto
+        continue-on-error: true
+        run: |
+          node node_modules/webpack-cli/bin/cli.js --config android-build/webpack.worker.js --json --display-reasons --output-path /tmp/why > /tmp/why.json || true
+          node android-build/why.js /tmp/why.json asn1.js
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
