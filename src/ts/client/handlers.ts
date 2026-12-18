@@ -650,8 +650,8 @@ export function handleSay(game: PonyTownGame, entity: Entity | FakeEntity, messa
 	} else {
 		const bubbleEntity = isWhisperTo(type) ? game.player : entity;
 
-		if (!entity.fake && entity.type === PONY_TYPE && (entity as Entity).ponyState) {
-			startTalking((entity as Entity).ponyState!, message, Date.now());
+		if (!entity.fake && entity.type === PONY_TYPE && (entity as any).ponyState) {
+			startTalking((entity as any).ponyState, message, Date.now());
 		}
 
 		if (bubbleEntity && !bubbleEntity.fake && game.map.entitiesById.has(bubbleEntity.id)) {
