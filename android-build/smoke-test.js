@@ -71,12 +71,13 @@ const server = http.createServer((req, res) => {
 		fs.writeFileSync(path.join(root, '..', 'world-ok'), '1');
 		} catch (e) {
 			console.log('WORLD FAILED:', e.message);
-			const m = /worker\.js:(\d+)/.exec(firstWorkerError || '');
-			if (m) {
+			const frames = (firstWorkerError.match(/worker\.js:(\d+)/g) || []).slice(0, 3).map(x => +x.split(':')[1]);
+			if (frames.length) {
 				const lines = fs.readFileSync(path.join(root, 'local-server', 'worker.js'), 'utf8').split('\n');
-				const n = +m[1];
-				console.log('--- worker.js around line', n);
-				for (let i = n - 6; i <= n + 2; i++) console.log(i + ': ' + (lines[i - 1] || '').slice(0, 300));
+				frames.forEach(n => {
+					console.log('--- worker.js around line', n);
+					for (let i = n - 4; i <= n + 1; i++) console.log(i + ': ' + (lines[i - 1] || '').slice(0, 300));
+				});
 			}
 		}
 		process.exit(0);
