@@ -131,7 +131,7 @@
 						button.btn.btn-danger((click)="leaveVoice()") Leave
 						div.mt-2(*ngFor="let m of voice.members")
 							span {{m.name}} {{m.level > 0.08 ? '(talking)' : ''}}
-							input.ml-2(type="range" min="0" max="1" step="0.05" [value]="m.volume" (input)="changeVolume(m, $event.target.value)")
+							input.ml-2(#vol type="range" min="0" max="1" step="0.05" [value]="m.volume" (input)="changeVolume(m, vol.value)")
 						div.mt-2(*ngIf="!voice.members.length") Waiting for others to join...
 					small.form-text.text-danger(*ngIf="voice.error") {{voice.error}}
 				.form-group

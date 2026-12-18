@@ -134,7 +134,7 @@ function handleData(conn: any, data: any) {
 	}
 }
 
-function setUpPeer(p: any, isHost: boolean) {
+function setUpPeer(p: any) {
 	p.on('call', (call: any) => {
 		call.answer(stream);
 		calls[call.peer] = call;
@@ -181,7 +181,7 @@ export function joinVoiceRoom(code: string, name: string): Promise<void> {
 				tryHost.on('open', () => {
 					hostPeer = tryHost;
 					peer = tryHost;
-					setUpPeer(peer, true);
+					setUpPeer(peer);
 					voice.status = 'in-room';
 					resolve();
 				});
@@ -190,7 +190,7 @@ export function joinVoiceRoom(code: string, name: string): Promise<void> {
 						tryHost.destroy();
 						peer = new Peer();
 						peer.on('open', () => {
-							setUpPeer(peer, false);
+							setUpPeer(peer);
 							const conn = peer.connect(hostId, { reliable: true });
 							conn.on('open', () => {
 								conns[hostId] = conn;
