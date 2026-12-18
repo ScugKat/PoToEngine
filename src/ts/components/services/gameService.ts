@@ -168,7 +168,7 @@ export class GameService {
 	}
 	private createLocalSocket(ponyId: string): ClientSocketService {
 		const { id, name, desc, info } = findById(this.model.ponies, ponyId) || this.model.pony;
-		const account = { id: this.account!.id, name: this.account!.name, settings: this.account!.settings };
+		const account = { id: this.account!.id, name: this.account!.name, settings: this.account!.settings, roles: this.account!.roles };
 		const client = new ClientActions(this, this.game, this.model, this.zone);
 		return createLocalSocket(client, account, { id, name, desc, info }, message => {
 			this.zone.run(() => {

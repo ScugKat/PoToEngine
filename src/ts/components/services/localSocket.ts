@@ -31,6 +31,12 @@ export function createLocalSocket(clientActions: ClientActions, account: any, po
 					} catch (e) {
 						console.error(msg.name, e);
 					}
+				} else if (msg.t === 'saveMap') {
+					try {
+						localStorage.setItem('ptc-map-' + msg.id, msg.json);
+					} catch (e) {
+						console.error('could not save map', e);
+					}
 				} else if (msg.t === 'closed') {
 					socket.disconnect();
 				} else if (msg.t === 'error') {
@@ -43,11 +49,19 @@ export function createLocalSocket(clientActions: ClientActions, account: any, po
 			});
 			const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(clientActions))
 				.filter(name => ['constructor', 'connected', 'disconnected', 'invalidVersion'].indexOf(name) === -1);
-			worker.postMessage({ t: 'start', methods, account, pony });
+			let savedMap: string | null = null;
+
+			try {
+				savedMap = localStorage.getItem('ptc-map-custom');
+			} catch { }
+
+			worker.postMessage({ t: 'start', methods, account, pony, savedMap });
 		},
 		disconnect() {
 			if (worker) {
-				worker.terminate();
+				const old = worker;
+				old.postMessage({ t: 'flush' });
+				setTimeout(() => old.terminate(), 500);
 				worker = undefined;
 			}
 

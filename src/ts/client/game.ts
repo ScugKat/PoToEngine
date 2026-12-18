@@ -72,6 +72,10 @@ import { createMat4, ortho } from '../common/mat4';
 import { Model } from '../components/services/model';
 import { filterEntityName } from './handlers';
 import { isOutsideMap } from '../common/collision';
+import { isLocalApp } from '../components/services/localApi';
+
+// the map editor is on in beta builds and in the offline app
+const EDITOR_ENABLED = BETA || isLocalApp;
 
 interface Minimap {
 	width: number;
@@ -517,7 +521,7 @@ export class PonyTownGame implements Game {
 			// 	this.debugShortcuts.sort();
 			// };
 
-			if (BETA) {
+			if (EDITOR_ENABLED) {
 				// editor
 				this.input.onPressed(Key.BACKSPACE, () => {
 					if (this.mod) {
@@ -904,7 +908,7 @@ export class PonyTownGame implements Game {
 		let moved = false;
 
 		if (player && this.loaded) {
-			if (BETA && this.editor.selectedEntities.length) {
+			if (EDITOR_ENABLED && this.editor.selectedEntities.length) {
 				input.disableArrows = true;
 			}
 
@@ -929,7 +933,7 @@ export class PonyTownGame implements Game {
 			const vx = vec.x * speed;
 			const vy = vec.y * speed;
 
-			if (BETA) {
+			if (EDITOR_ENABLED) {
 				input.disableArrows = false;
 			}
 
@@ -977,7 +981,7 @@ export class PonyTownGame implements Game {
 			this.hover = hover;
 
 			if (this.fullyLoaded) {
-				if (BETA && this.editor.draggingEntities) {
+				if (EDITOR_ENABLED && this.editor.draggingEntities) {
 					editorDragEntities(this, hover, input.isPressed(Key.MOUSE_BUTTON2));
 				}
 
@@ -1007,7 +1011,7 @@ export class PonyTownGame implements Game {
 					const editableMap = hasFlag(this.map.flags, MapFlags.EditableEntities);
 					const holdingTool = holdingRemoveTool || holdingPlaceTool;
 
-					if (BETA && this.editor.selectingEntities) {
+					if (EDITOR_ENABLED && this.editor.selectingEntities) {
 						editorSelectEntities(this, hover, shift);
 					} else if (pickedEntity && (!holdingTool || !editableMap || hasFlag(pickedEntity.flags, EntityFlags.IgnoreTool))) {
 						if (pickedEntity.type === PONY_TYPE) {
@@ -1015,7 +1019,7 @@ export class PonyTownGame implements Game {
 						} else if (entityInRange(pickedEntity, player)) {
 							server.interact(pickedEntity.id);
 						}
-					} else if (BETA && this.editor.tile !== -1) {
+					} else if (EDITOR_ENABLED && this.editor.tile !== -1) {
 						if (this.editor.brushSize > 1) {
 							const x = Math.floor((hover.x - (this.editor.brushSize / 2)));
 							const y = Math.floor((hover.y - (this.editor.brushSize / 2)));
@@ -1055,7 +1059,7 @@ export class PonyTownGame implements Game {
 					}
 				}
 
-				if (BETA && input.wasPressed(Key.MOUSE_BUTTON2)) {
+				if (EDITOR_ENABLED && input.wasPressed(Key.MOUSE_BUTTON2)) {
 					if (this.editor.selectingEntities) {
 						editorMoveEntities(this, hover);
 					} else if (this.mod) {
@@ -1063,7 +1067,7 @@ export class PonyTownGame implements Game {
 					}
 				}
 
-				if (BETA && input.wasPressed(Key.MOUSE_BUTTON3)) {
+				if (EDITOR_ENABLED && input.wasPressed(Key.MOUSE_BUTTON3)) {
 					if (this.mod) {
 						server.editorAction({ type: 'place', entity: this.editor.type, x: hover.x, y: hover.y });
 						console.log(`${this.editor.type}(${hover.x.toFixed(2)}, ${hover.y.toFixed(2)})`);
@@ -1259,7 +1263,7 @@ export class PonyTownGame implements Game {
 			shadowColor = getShadowColor(this.lightData, this.time);
 		}
 
-		if (BETA && this.editor.customLight) {
+		if (EDITOR_ENABLED && this.editor.customLight) {
 			lightColor = parseColor(this.editor.lightColor);
 			shadowColor = this.shadowColor;
 		}

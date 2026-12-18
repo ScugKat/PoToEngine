@@ -69,6 +69,44 @@ const server = http.createServer((req, res) => {
 		if (Math.abs(after.x - before.x) + Math.abs(after.y - before.y) <= 0.3) throw new Error('pony did not move');
 		console.log('OK pony walks');
 		fs.writeFileSync(path.join(root, '..', 'world-ok'), '1');
+		try {
+			const ask = (msg) => page.evaluate((m) => new Promise((resolve, reject) => {
+				const w = window.__ptcWorker;
+				const on = e => { if (e.data.t === 'debug') { w.removeEventListener('message', on); resolve(e.data); } };
+				w.addEventListener('message', on);
+				w.postMessage(m);
+				w.postMessage({ t: 'debug' });
+				setTimeout(() => reject(new Error('server did not answer')), 5000);
+			}), msg);
+			let d = await ask({ t: 'goto', id: 'custom' });
+			await page.waitForTimeout(1500);
+			d = await ask({ t: 'debug' });
+			console.log('map stage: in', d.map);
+			if (d.map !== 'custom') throw new Error('did not reach My World');
+			await page.evaluate(() => window.__ptcWorker.postMessage({ t: 'call', name: 'editorAction', args: [{ type: 'place', entity: 'barrel', x: 5, y: 5 }] }));
+			await page.evaluate(() => window.__ptcWorker.postMessage({ t: 'call', name: 'editorAction', args: [{ type: 'tile', x: 6, y: 6, tile: 4, size: 2 }] }));
+			await page.waitForTimeout(1000);
+			d = await ask({ t: 'debug' });
+			console.log('map stage: entities', JSON.stringify(d.entities));
+			if (d.entities.indexOf('barrel') === -1) throw new Error('editor could not place a barrel');
+			await page.waitForTimeout(4500);
+			const stored = await page.evaluate(() => localStorage.getItem('ptc-map-custom'));
+			if (!stored || stored.indexOf('barrel') === -1) throw new Error('map was not saved');
+			console.log('OK map edit saved, bytes', stored.length);
+			await page.reload();
+			await page.waitForSelector('character-select', { timeout: 30000 });
+			await page.locator('play-box button', { hasText: 'Play' }).first().click({ timeout: 20000 });
+			await page.waitForSelector('#app-game:not([hidden])', { timeout: 60000 });
+			await page.waitForTimeout(6000);
+			await ask({ t: 'goto', id: 'custom' });
+			await page.waitForTimeout(1500);
+			d = await ask({ t: 'debug' });
+			if (d.map !== 'custom' || d.entities.indexOf('barrel') === -1) throw new Error('barrel did not come back after restart: ' + JSON.stringify(d));
+			console.log('OK map survives a restart');
+			fs.writeFileSync(path.join(root, '..', 'map-ok'), '1');
+		} catch (e) {
+			console.log('MAP FAILED:', e.message);
+		}
 		} catch (e) {
 			console.log('WORLD FAILED:', e.message);
 			const frames = (firstWorkerError.match(/worker\.js:(\d+)/g) || []).slice(0, 3).map(x => +x.split(':')[1]);

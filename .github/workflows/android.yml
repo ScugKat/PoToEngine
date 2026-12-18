@@ -53,17 +53,17 @@ jobs:
           npx cap add android
           cp "$GITHUB_WORKSPACE/android-build/MainActivity.java" android/app/src/main/java/dev/scugkat/ponytownclient/test/MainActivity.java
           mkdir -p ~/.android && cp "$GITHUB_WORKSPACE/android-build/debug.keystore" ~/.android/
-          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.2.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"0.3.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
           (cd android && ./gradlew assembleDebug)
-          cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PonyTownClient-0.2.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PonyTownClient-0.3.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: PonyTownClient-0.2.apk
+          path: PonyTownClient-0.3.apk
       - name: Publish test build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.2-test.$GITHUB_RUN_NUMBER" PonyTownClient-0.2.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Pony Town Client 0.2 (test $GITHUB_RUN_NUMBER)" \
-            --notes "$([ -f world-ok ] && echo 'Spawning into the offline world and walking around passed the automatic test.' || echo 'Pony creator and camera-notch fix. Spawning into the world did NOT pass the automatic test yet.') Art and music from Pony Town, CC BY-NC 4.0."
+          gh release create "v0.3-test.$GITHUB_RUN_NUMBER" PonyTownClient-0.3.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Pony Town Client 0.3 (test $GITHUB_RUN_NUMBER)" \
+            --notes "$([ -f map-ok ] && echo 'My World map editor: edits save and survive a restart (automatic test passed).' || echo 'My World map editor: the automatic save/restart test did NOT pass yet.') Art and music from Pony Town, CC BY-NC 4.0."

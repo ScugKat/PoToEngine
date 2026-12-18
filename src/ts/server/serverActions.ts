@@ -599,7 +599,7 @@ export class ServerActions implements IServerActions, SocketServer {
 			} else {
 				this.world.toggleWall(this.map, x, y, type);
 			}
-		} else if (BETA && this.client.isMod && wallTile) {
+		} else if ((BETA || this.server.flags.editor) && this.client.isMod && wallTile) {
 			this.world.toggleWall(this.map, x, y, type);
 		} else if (hasFlag(this.map.flags, MapFlags.EditableTiles) && this.pony.options!.hold === entities.shovel.type) {
 			if (!houseTiles.some(t => t.type === type))
@@ -609,10 +609,10 @@ export class ServerActions implements IServerActions, SocketServer {
 				return saySystem(this.client, `House is locked`);
 
 			this.world.setTile(this.map, x, y, type);
-		} else if (BETA && this.client.isMod && isValidModTile(type)) {
+		} else if ((BETA || this.server.flags.editor) && this.client.isMod && isValidModTile(type)) {
 			this.world.setTile(this.map, x, y, type);
 		} else if (isValidTile(type)) {
-			if ((BETA || distanceXY(x, y, this.pony.x, this.pony.y) < TILE_CHANGE_RANGE)) {
+			if ((BETA || (this.server.flags.editor && this.client.isMod) || distanceXY(x, y, this.pony.x, this.pony.y) < TILE_CHANGE_RANGE)) {
 				const tile = getTile(this.map, x, y);
 
 				if (tile === TileType.Dirt || tile === TileType.Grass) {

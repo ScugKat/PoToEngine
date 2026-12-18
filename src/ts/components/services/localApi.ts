@@ -1,6 +1,8 @@
 // On-device replacement for the account and pony HTTP API, used by the Android app.
 import { AccountData, PonyObject, GameStatus } from '../../common/interfaces';
 import { version } from '../../client/data';
+import { getEntityTypesAndNames } from '../../common/entities';
+import * as entities from '../../common/entities';
 import { randomString } from '../../common/stringUtils';
 
 const ACCOUNT_KEY = 'ptc-account';
@@ -17,6 +19,35 @@ function write(key: string, value: any) {
 	localStorage.setItem(key, JSON.stringify(value));
 }
 
+let cachedEditorInfo: any;
+
+// the list of objects the editor can place (the real server builds this for moderators)
+function editorInfo() {
+	if (!cachedEditorInfo) {
+		const names = Object.keys(entities)
+			.filter(key => typeof (entities as any)[key] === 'function' && ['getEntityType', 'getEntityTypeName', 'createAnEntity', 'createEntity', 'pony', 'createBaseEntity', 'getEntityTypesAndNames'].indexOf(key) === -1);
+		const nameToTypes: any[] = [];
+		const good: string[] = [];
+
+		for (const name of names) {
+			try {
+				const created = (entities as any)[name](0, 0);
+				const array = Array.isArray(created) ? created : [created];
+				const types = array.map((e: any) => e.type);
+
+				if (types.every((t: any) => typeof t === 'number')) {
+					nameToTypes.push({ name, types });
+					good.push(name);
+				}
+			} catch { }
+		}
+
+		cachedEditorInfo = { typeToName: getEntityTypesAndNames(), nameToTypes, names: good };
+	}
+
+	return cachedEditorInfo;
+}
+
 function getAccount(): AccountData {
 	const account = read<AccountData>(ACCOUNT_KEY, {
 		id: 'local',
@@ -25,10 +56,11 @@ function getAccount(): AccountData {
 		settings: { defaultServer: 'local' },
 		characterCount: 0,
 		flags: 0,
+		roles: ['mod'],
 	} as AccountData);
 	const ponies = read<PonyObject[]>(PONIES_KEY, []);
 	account.settings = { ...account.settings, defaultServer: 'local' };
-	return { ...account, ponies, characterCount: ponies.length };
+	return { ...account, roles: ['mod'], editor: editorInfo(), ponies, characterCount: ponies.length } as any;
 }
 
 function handle(url: string, data: any): any {
