@@ -1425,6 +1425,12 @@ export interface PonyState {
 	blushColor: number;
 	drawFaceExtra?: ((batch: PaletteSpriteBatch) => void) | undefined;
 	flags: PonyStateFlags;
+	// talking mouth (client only): a chat message being "spoken", or a live voice level
+	talkText?: string;
+	talkStart?: number;
+	talkStep?: number;
+	talkLevel?: number; // 0..1
+	talkLevelUntil?: number;
 }
 
 export const enum NoDraw {
@@ -1557,6 +1563,33 @@ export const enum Muzzle {
 	Oh = 24,
 	FlatBlep = 25,
 	// max: 31
+}
+
+// the mouth shapes a talking pony cycles through, closed to wide open, for each kind of face
+export function getTalkingMuzzle(base: Muzzle, openness: number): Muzzle {
+	const o = Math.max(0, Math.min(3, Math.round(openness)));
+
+	switch (base) {
+		case Muzzle.Frown:
+		case Muzzle.FrownOpen:
+		case Muzzle.FrownTeeth:
+			return [Muzzle.Frown, Muzzle.FrownOpen, Muzzle.FrownOpen, Muzzle.FrownOpen][o];
+		case Muzzle.Neutral:
+		case Muzzle.Flat:
+		case Muzzle.NeutralOpen2:
+		case Muzzle.NeutralOpen3:
+		case Muzzle.NeutralTeeth:
+		case Muzzle.NeutralPant:
+			return [Muzzle.Neutral, Muzzle.NeutralOpen2, Muzzle.NeutralOpen2, Muzzle.NeutralOpen3][o];
+		case Muzzle.Concerned:
+		case Muzzle.ConcernedOpen:
+		case Muzzle.ConcernedOpen2:
+		case Muzzle.ConcernedOpen3:
+		case Muzzle.ConcernedTeeth:
+			return [Muzzle.Concerned, Muzzle.ConcernedOpen, Muzzle.ConcernedOpen2, Muzzle.ConcernedOpen3][o];
+		default:
+			return [Muzzle.Smile, Muzzle.SmileOpen, Muzzle.SmileOpen2, Muzzle.SmileOpen3][o];
+	}
 }
 
 export function getMuzzleOpenness(muzzle: Muzzle) {

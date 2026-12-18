@@ -1,3 +1,4 @@
+import { startTalking } from './talk';
 import { compact, escapeRegExp, repeat } from 'lodash';
 import { createBinaryReader, readUint8, readUint32, readUint16 } from 'ag-sockets/dist/browser';
 import { decodeString } from 'ag-sockets/dist/utf8';
@@ -648,6 +649,10 @@ export function handleSay(game: PonyTownGame, entity: Entity | FakeEntity, messa
 		}
 	} else {
 		const bubbleEntity = isWhisperTo(type) ? game.player : entity;
+
+		if (!entity.fake && entity.type === PONY_TYPE && (entity as Entity).ponyState) {
+			startTalking((entity as Entity).ponyState!, message, Date.now());
+		}
 
 		if (bubbleEntity && !bubbleEntity.fake && game.map.entitiesById.has(bubbleEntity.id)) {
 			const total = getSaysTime(message);

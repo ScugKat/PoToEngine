@@ -19,6 +19,8 @@ import {
 import { HEAD_ACCESSORY_OFFSETS, EAR_ACCESSORY_OFFSETS, EXTRA_ACCESSORY_OFFSETS } from '../common/offsets';
 import { createMat2D, identityMat2D, translateMat2D, copyMat2D, rotateMat2D, scaleMat2D } from '../common/mat2d';
 import { darkenForOutline } from '../common/ponyInfo';
+import { getTalkOpenness } from './talk';
+import { getTalkingMuzzle } from '../common/interfaces';
 
 type Batch = PaletteSpriteBatch;
 type Info = Readonly<PalettePonyInfo>;
@@ -516,9 +518,10 @@ export function drawPony(batch: Batch, info: Info, state: State, ponyX: number, 
 
 export function drawHead(
 	batch: Batch, info: Info, x: number, y: number, headSprites: ColorExtraSets, headFrame: HeadAnimationFrame,
-	animationProperties: HeadAnimationProperties, { blinkFrame, expression, holding, blushColor, drawFaceExtra }: State,
+	animationProperties: HeadAnimationProperties, state: State,
 	options: Options, flip: boolean, maneOffsetY: number,
 ) {
+	const { blinkFrame, expression, holding, blushColor, drawFaceExtra } = state;
 	const extraOffset = at(EXTRA_ACCESSORY_OFFSETS, info.mane && info.mane.type) || pointZero;
 	const extraX = x + extraOffset.x;
 	const extraY = y + extraOffset.y;
@@ -615,7 +618,13 @@ export function drawHead(
 	}
 
 	if (draw(options, NoDraw.Body) && draw(options, NoDraw.Nose)) {
-		const muzzle = getMouthFrame(!!holding, expression, headFrame.mouth, info.muzzle, animationProperties);
+		let muzzle = getMouthFrame(!!holding, expression, headFrame.mouth, info.muzzle, animationProperties);
+		const talking = holding ? undefined : getTalkOpenness(state, Date.now());
+
+		if (talking !== undefined) {
+			muzzle = getTalkingMuzzle(muzzle, talking);
+		}
+
 		const noses = at(sprites.noses, muzzle);
 		const nose = att(noses, info.nose && info.nose.type)![0];
 
