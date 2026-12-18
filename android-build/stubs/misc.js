@@ -6,6 +6,6 @@ module.exports = {
 	liveSettings: { updating: false, shutdown: false },
 	createCanvas: noop, loadImage: noop,
 	getOriginFromHTTP: () => undefined, getOrigin: () => undefined,
-	allEntities: [],
+	allEntities: [], providers: [],
 	createNotifyUpdate: () => noop, createShutdownServer: () => noop,
 };
