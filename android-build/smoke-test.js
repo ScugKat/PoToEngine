@@ -18,7 +18,11 @@ const server = http.createServer((req, res) => {
 }).listen(8123, async () => {
 	const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 	const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
-	page.on('console', m => m.type() === 'error' && console.log('console:', m.text()));
+	let firstWorkerError = '';
+	page.on('console', m => {
+		if (m.type() === 'error') console.log('console:', m.text());
+		if (!firstWorkerError && /local server/.test(m.text())) firstWorkerError = m.text();
+	});
 	page.on('pageerror', e => console.log('pageerror:', e.message));
 	try {
 		await page.goto('http://localhost:8123/');
@@ -38,6 +42,7 @@ const server = http.createServer((req, res) => {
 		const shown = await page.evaluate(() => document.body.innerHTML.includes('Smoketest') || [...document.querySelectorAll('input')].some(i => i.value.includes('Smoketest')));
 		if (!shown) throw new Error('pony not shown after reload');
 		console.log('OK pony survives a restart');
+		try {
 		await page.locator('play-box button', { hasText: 'Play' }).first().click({ timeout: 20000 });
 		await page.waitForSelector('#app-game:not([hidden])', { timeout: 60000 });
 		console.log('OK joined the world');
@@ -63,6 +68,17 @@ const server = http.createServer((req, res) => {
 		}
 		if (Math.abs(after.x - before.x) + Math.abs(after.y - before.y) <= 0.3) throw new Error('pony did not move');
 		console.log('OK pony walks');
+		fs.writeFileSync(path.join(root, '..', 'world-ok'), '1');
+		} catch (e) {
+			console.log('WORLD FAILED:', e.message);
+			const m = /worker\.js:(\d+)/.exec(firstWorkerError || '');
+			if (m) {
+				const lines = fs.readFileSync(path.join(root, 'local-server', 'worker.js'), 'utf8').split('\n');
+				const n = +m[1];
+				console.log('--- worker.js around line', n);
+				for (let i = n - 6; i <= n + 2; i++) console.log(i + ': ' + (lines[i - 1] || '').slice(0, 300));
+			}
+		}
 		process.exit(0);
 	} catch (e) {
 		console.log('FAILED:', e.message);
