@@ -23,6 +23,11 @@ jobs:
         run: |
           node node_modules/webpack-cli/bin/cli.js --config android-build/webpack.worker.js
           cp src/ts/generated/pony.bin src/maps/*.json www/local-server/
+      - name: Show ag-sockets layout
+        continue-on-error: true
+        run: |
+          ls node_modules/ag-sockets/dist | head -40
+          grep -o 'exports\.[A-Za-z]* =' node_modules/ag-sockets/dist/browser.js | sort -u | tr '\n' ' '
       - name: Explain what pulled in crypto
         continue-on-error: true
         run: |

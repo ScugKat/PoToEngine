@@ -15,7 +15,7 @@ module.exports = {
 		extensions: ['.ts', '.js'],
 		alias: {
 			fs: stub('fs'),
-			'ag-sockets$': 'ag-sockets/dist/browser',
+			'ag-sockets$': stub('ag-sockets'),
 		},
 	},
 	node: { process: false, fs: false, child_process: 'empty', net: 'empty', tls: 'empty', module: 'empty' },
