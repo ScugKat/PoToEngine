@@ -1,7 +1,15 @@
 // Prints how a bundled node polyfill got pulled into the worker: the import chain back to our own code.
 const stats = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
 const modules = new Map();
-(stats.children ? stats.children[0] : stats).modules.forEach(m => modules.set(m.name, m));
+const collect = st => {
+	(st.modules || []).forEach(m => {
+		modules.set(m.name, m);
+		(m.modules || []).forEach(sub => modules.set(sub.name, sub));
+	});
+	(st.children || []).forEach(collect);
+};
+collect(stats);
+console.log('modules found:', modules.size, 'keys:', Object.keys(stats).join(','));
 const target = process.argv[3];
 const start = [...modules.keys()].find(n => n.includes(target));
 console.log('target:', start);
