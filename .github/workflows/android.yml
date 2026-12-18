@@ -66,4 +66,4 @@ jobs:
         run: |
           gh release create "v0.2-test.$GITHUB_RUN_NUMBER" PonyTownClient-0.2.apk --prerelease --target "$GITHUB_SHA" \
             --title "Pony Town Client 0.2 (test $GITHUB_RUN_NUMBER)" \
-            --notes "$([ -f ../world-ok ] && echo 'Spawning into the offline world and walking around passed the automatic test.' || echo 'Pony creator and camera-notch fix. Spawning into the world did NOT pass the automatic test yet.') Art and music from Pony Town, CC BY-NC 4.0."
+            --notes "$([ -f world-ok ] && echo 'Spawning into the offline world and walking around passed the automatic test.' || echo 'Pony creator and camera-notch fix. Spawning into the world did NOT pass the automatic test yet.') Art and music from Pony Town, CC BY-NC 4.0."
