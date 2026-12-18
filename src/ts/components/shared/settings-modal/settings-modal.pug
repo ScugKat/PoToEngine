@@ -117,6 +117,24 @@
 						| Move my pony's mouth when I talk
 					small.form-text.text-danger(*ngIf="micMouthError") {{micMouthError}}
 				.form-group
+					label.mb-1 Voice chat room
+					small.form-text.text-muted.mt-0.mb-2
+						| Pick any room code and share it. Everyone who types the same code can talk to each other (up to 6 people). Needs internet.
+					div(*ngIf="voice.status === 'off'")
+						input.form-control.mb-2(type="text" placeholder="Room code" [(ngModel)]="voiceRoom" maxlength="24")
+						input.form-control.mb-2(type="text" placeholder="Your name" [(ngModel)]="voiceName" maxlength="20")
+						button.btn.btn-primary((click)="joinVoice()") Join voice room
+					div(*ngIf="voice.status === 'connecting'") Connecting...
+					div(*ngIf="voice.status === 'in-room'")
+						p.mb-1 In room: {{voice.room}}
+						button.btn.btn-secondary.mr-2((click)="toggleMute()") {{voice.muted ? 'Unmute me' : 'Mute me'}}
+						button.btn.btn-danger((click)="leaveVoice()") Leave
+						div.mt-2(*ngFor="let m of voice.members")
+							span {{m.name}} {{m.level > 0.08 ? '(talking)' : ''}}
+							input.ml-2(type="range" min="0" max="1" step="0.05" [value]="m.volume" (input)="changeVolume(m, $event.target.value)")
+						div.mt-2(*ngIf="!voice.members.length") Waiting for others to join...
+					small.form-text.text-danger(*ngIf="voice.error") {{voice.error}}
+				.form-group
 					label.mb-1 Custom chat filter
 					small.form-text.text-muted.mt-0.mb-2
 						| Space separated list of words to filter.

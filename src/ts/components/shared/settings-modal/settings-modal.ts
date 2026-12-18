@@ -1,3 +1,4 @@
+import { voice, joinVoiceRoom, leaveVoiceRoom, setVoiceMuted, setMemberVolume, VoiceMember } from '../../../client/voice';
 import { isMicMouthWanted, setMicMouth } from '../../../client/micTalk';
 import { Component, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -36,6 +37,22 @@ export class SettingsModal implements OnInit, OnDestroy {
 	browserBackup: BrowserSettings = {};
 	private done = false;
 	private subscription?: Subscription;
+	voice = voice;
+	voiceRoom = '';
+	voiceName = 'Pony';
+	joinVoice() {
+		voice.getPlayer = () => (this.game as any).player;
+		joinVoiceRoom(this.voiceRoom, this.voiceName || 'Pony');
+	}
+	leaveVoice() {
+		leaveVoiceRoom();
+	}
+	toggleMute() {
+		setVoiceMuted(!voice.muted);
+	}
+	changeVolume(member: VoiceMember, value: string) {
+		setMemberVolume(member, parseFloat(value));
+	}
 	micMouthError = '';
 	get micMouth() {
 		return isMicMouthWanted();
